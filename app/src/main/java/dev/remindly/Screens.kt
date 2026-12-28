@@ -30,7 +30,7 @@ fun Editor(existing: Reminder?, onClose: () -> Unit, onSave: (String, String, Lo
     val ctx = LocalContext.current
     var title by remember { mutableStateOf(existing?.title ?: "") }
     var desc by remember { mutableStateOf(existing?.description ?: "") }
-    var at by remember { mutableLongStateOf(existing?.next?.takeIf { it > System.currentTimeMillis() } ?: quickTime("15 min") }
+    var at by remember { mutableLongStateOf(existing?.next?.takeIf { it > System.currentTimeMillis() } ?: quickTime("15 min")) }
     var repeat by remember { mutableStateOf(existing?.repeat?.let { Repeat.valueOf(it) } ?: Repeat.NONE) }
     var days by remember { mutableIntStateOf(existing?.days ?: 0) }
     var expanded by remember { mutableStateOf(false) }

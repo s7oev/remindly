@@ -93,7 +93,7 @@ class RingingService : Service() {
             while (isActive) {
                 val now = System.currentTimeMillis()
                 active.filter { it.ringUntil <= now }.forEach {
-                    repo.snooze(it.id, Timing.snooze(now, settings.autoMinutes))
+                    Transitions.timeout(it, now, settings.autoMinutes)?.let { next -> repo.snooze(it.id, next.next) }
                 }
                 delay(500)
             }

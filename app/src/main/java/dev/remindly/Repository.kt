@@ -69,15 +69,14 @@ class Repository private constructor(private val context: Context) {
     }
     suspend fun claim(id: Long, generation: Long, until: Long): Boolean = mutex.withLock {
         val r = dao.get(id) ?: return@withLock false
-        if (!r.enabled || r.state != "scheduled" || r.generation != generation || r.next > System.currentTimeMillis() + 1000) return@withLock false
-        dao.update(r.copy(state = "ringing", ringUntil = until))
+        val now = System.currentTimeMillis()
+        val claimed = Transitions.claim(r, generation, now, maxOf(1, (until - now + 999) / 1000)) ?: return@withLock false
+        dao.update(claimed)
         true
     }
     suspend fun snooze(id: Long, at: Long) = mutex.withLock {
         val r = dao.get(id) ?: return@withLock
-        if (r.state != "ringing" || at <= System.currentTimeMillis()) return@withLock
-        val updated = r.copy(next = at, state = "scheduled", snoozes = r.snoozes + 1,
-            generation = r.generation + 1, ringUntil = 0)
+        val updated = Transitions.snooze(r, at, System.currentTimeMillis()) ?: return@withLock
         dao.update(updated); schedule(updated)
     }
     suspend fun complete(id: Long) = mutex.withLock {
