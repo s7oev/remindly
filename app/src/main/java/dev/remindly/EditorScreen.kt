@@ -14,6 +14,20 @@ private class ReminderDraft(existing: Reminder?) {
     var title by mutableStateOf(existing?.title ?: "")
     var description by mutableStateOf(existing?.description ?: "")
     var time by mutableLongStateOf(existing?.next?.takeIf { it > System.currentTimeMillis() } ?: quickTime("15 min"))
+        private set
+    var quickSelection by mutableStateOf(if (existing == null) "15 min" else null)
+        private set
+
+    fun selectQuickSchedule(option: String) {
+        time = quickTime(option)
+        quickSelection = option
+    }
+
+    fun selectCustomTime(value: Long) {
+        time = value
+        quickSelection = null
+    }
+
     var repeat by mutableStateOf(existing?.repeat?.let(Repeat::valueOf) ?: Repeat.NONE)
     var days by mutableIntStateOf(existing?.days ?: 0)
     var error by mutableStateOf<String?>(null)
@@ -61,10 +75,18 @@ private fun ScheduleFields(draft: ReminderDraft) {
     Text("Quick schedule", style = MaterialTheme.typography.titleMedium)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("15 min", "30 min", "1 hour", "Tonight", "Tomorrow").forEach { option ->
-            FilterChip(selected = false, onClick = { draft.time = quickTime(option) }, label = { Text(option) })
+            FilterChip(
+                selected = draft.quickSelection == option,
+                onClick = { draft.selectQuickSchedule(option) },
+                label = { Text(option) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
         }
     }
-    OutlinedButton(onClick = { pickDateTime(context, draft.time) { draft.time = it } },
+    OutlinedButton(onClick = { pickDateTime(context, draft.time, draft::selectCustomTime) },
         modifier = Modifier.fillMaxWidth()) {
         Text(formatTime(draft.time, "EEEE, MMM d yyyy · HH:mm"))
     }
