@@ -19,6 +19,12 @@ class TimingTest {
         assertEquals(1_501_000L, Timing.snooze(1000, 25))
         assertThrows(IllegalArgumentException::class.java) { Timing.snooze(0, 0) }
     }
+    @Test fun customDurationValidation() {
+        assertEquals(1563L, Timing.durationMinutes("1", "2", "3"))
+        assertNull(Timing.durationMinutes("0", "0", "0"))
+        assertNull(Timing.durationMinutes("1", "24", "0"))
+        assertNull(Timing.durationMinutes("bad", "0", "0"))
+    }
     @Test fun repeatedSnoozesPreserveOriginalAndRejectStaleDelivery() {
         var r = reminder()
         repeat(10000) {

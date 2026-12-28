@@ -45,10 +45,10 @@ The notification permission command applies to Android 13 and later. Grant exact
 
 - `Timing` calculates recurrence in the saved time zone and validates creation. Monthly dates clamp to the last day of shorter months and return to the anchor day afterward. DST gaps move forward and overlaps use the earlier offset.
 - `Transitions` validates delivery generations and handles ringing and snooze transitions.
-- `Repository` serializes changes, persists them in Room and replaces the corresponding AlarmManager pending intent. Delivery checks the generation and state before ringing.
-- `RingingService` plays looping alarm audio, vibrates and tracks simultaneous ringing reminders. A timeout schedules an automatic snooze.
+- `ReminderRepository` serializes changes, persists them in Room and replaces the corresponding AlarmManager pending intent. Delivery checks the generation and state before ringing.
+- `AlarmScheduler` owns AlarmManager pending intents. `RingingService` coordinates `AlarmPlayback` and `AlarmNotifications` for simultaneous reminders and automatic snoozes.
 - `RestoreReceiver` restores schedules after boot, app updates and clock changes. Recurring wall-clock times follow the device time zone. Snoozes retain their absolute deadline.
-- The Compose screens use a ViewModel and Room flows. Preferences are stored in DataStore.
+- The Compose screens use `ReminderViewModel` and Room flows. Screen components delegate mutations to the ViewModel. Preferences are stored in DataStore.
 
 Completing a recurring reminder records its completion and schedules the next occurrence after the current time. Completing a one-time reminder removes it from Upcoming and records it in History. Snoozes retain the original occurrence time.
 

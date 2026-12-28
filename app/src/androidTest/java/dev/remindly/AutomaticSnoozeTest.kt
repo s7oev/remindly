@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 class AutomaticSnoozeTest {
     @Test fun unansweredAlarmSnoozesAfterTimeout() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val repo = Repository.get(context)
+        val repo = ReminderRepository.get(context)
         assumeTrue("Grant exact alarm access before running", repo.exactAllowed())
         val prefs = Preferences(context)
         val previous = prefs.flow.first()

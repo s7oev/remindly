@@ -17,8 +17,17 @@ object Timing {
         return Math.addExact(now, Math.multiplyExact(minutes, 60_000L))
     }
 
+    fun durationMinutes(days: String, hours: String, minutes: String): Long? {
+        val d = days.toLongOrNull() ?: return null
+        val h = hours.toLongOrNull() ?: return null
+        val m = minutes.toLongOrNull() ?: return null
+        if (d !in 0..365 || h !in 0..23 || m !in 0..59) return null
+        return (d * 1440 + h * 60 + m).takeIf { it in 1..525600 }
+    }
+
     fun next(anchor: Long, after: Long, zone: ZoneId, repeat: Repeat, days: Int): Long? {
         if (repeat == Repeat.NONE) return null
+        require(repeat != Repeat.WEEKDAYS || days and 127 != 0)
         val base = Instant.ofEpochMilli(anchor).atZone(zone).toLocalDateTime()
         val cutoff = Instant.ofEpochMilli(after).atZone(zone).toLocalDateTime()
         val time = base.toLocalTime()
