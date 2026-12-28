@@ -45,7 +45,7 @@ fun AlarmPanel(r: Reminder, settings: Settings, complete: () -> Unit, snooze: (L
     var custom by remember { mutableStateOf(false) }
     fun minutes(n: Long) = snooze(Timing.snooze(System.currentTimeMillis(), n))
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Spacer(Modifier.height(16.dp))
             Text("REMINDER ALARM", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
@@ -56,6 +56,11 @@ fun AlarmPanel(r: Reminder, settings: Settings, complete: () -> Unit, snooze: (L
             Button(onClick = { minutes(settings.defaultMinutes) }, modifier = Modifier.fillMaxWidth().height(64.dp)) {
                 Text("Snooze · ${settings.defaultMinutes} min", style = MaterialTheme.typography.titleLarge)
             }
+            Button(onClick = complete, modifier = Modifier.fillMaxWidth().height(60.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Text("Complete", style = MaterialTheme.typography.titleLarge) }
+            HorizontalDivider()
+            Text("Other snooze options", style = MaterialTheme.typography.labelLarge)
             settings.presets.chunked(3).forEach { group ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     group.forEach { n ->
@@ -71,11 +76,8 @@ fun AlarmPanel(r: Reminder, settings: Settings, complete: () -> Unit, snooze: (L
             }
             TextButton(onClick = { pickDateTime(ctx, System.currentTimeMillis() + 3600000) { at ->
                 if (at > System.currentTimeMillis()) snooze(at)
-                else android.widget.Toast.makeText(ctx, "Choose a future time", 0).show()
+                else android.widget.Toast.makeText(ctx, "Choose a future time", android.widget.Toast.LENGTH_SHORT).show()
             } }) { Text("Snooze until date and time") }
-            Button(onClick = complete, modifier = Modifier.fillMaxWidth().height(60.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) { Text("Complete", style = MaterialTheme.typography.titleLarge) }
         }
     }
     if (custom) {

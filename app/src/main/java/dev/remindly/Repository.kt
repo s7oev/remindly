@@ -17,7 +17,7 @@ class Repository private constructor(private val context: Context) {
     private val mutex = Mutex()
     val reminders = dao.observe()
     val history = dao.history()
-    fun exactAllowed() = alarms.canScheduleExactAlarms()
+    fun exactAllowed() = android.os.Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     private fun intent(id: Long, generation: Long = 0): PendingIntent {
         val i = Intent(context, AlarmReceiver::class.java)

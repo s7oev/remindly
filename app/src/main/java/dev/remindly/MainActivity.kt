@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings as SystemSettings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,8 +67,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val colors = if (dark) darkColorScheme(primary = Color(0xff81d5c4), secondary = Color(0xffa4ccc2))
-        else lightColorScheme(primary = Color(0xff006b60), secondary = Color(0xff42645c), background = Color(0xfff8faf8), surface = Color(0xfff8faf8))
+    val colors = if (dark) darkColorScheme(primary = Color(0xff81d5c4), secondary = Color(0xffa4ccc2), secondaryContainer = Color(0xff294b43))
+        else lightColorScheme(primary = Color(0xff006b60), secondary = Color(0xff42645c), primaryContainer = Color(0xffa3efdd), secondaryContainer = Color(0xffc5e8dc), background = Color(0xfff8faf8), surface = Color(0xfff8faf8))
     MaterialTheme(colorScheme = colors, content = content)
 }
 
@@ -107,6 +108,9 @@ fun Home(vm: ReminderModel) {
     LaunchedEffect(vm.error) {
         vm.error?.let { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show(); vm.error = null }
     }
+    BackHandler(enabled = editor || diagnostics) {
+        if (editor) editor = false else diagnostics = false
+    }
     if (editor) {
         Editor(editing, onClose = { editor = false }, onSave = { title, desc, at, repeat, days ->
             val id = editing?.id
@@ -122,7 +126,7 @@ fun Home(vm: ReminderModel) {
     val glyphs = listOf("◷", "▦", "↺", "⚙")
     Scaffold(
         topBar = {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)) {
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
                 Text("REMINDLY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(names[tab], style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
             }
@@ -143,6 +147,11 @@ fun Home(vm: ReminderModel) {
             if (!vm.repo.exactAllowed() && (tab == 0 || tab == 1)) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, onClick = { diagnostics = true }) {
                     Text("Exact alarms are off. Open diagnostics to enable reliable delivery.", Modifier.fillMaxWidth().padding(16.dp))
+                }
+            }
+            if (tab == 0 && !ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, onClick = { diagnostics = true }) {
+                    Text("Notifications are off. Open diagnostics for alarm permissions.", Modifier.fillMaxWidth().padding(16.dp))
                 }
             }
             when (tab) {

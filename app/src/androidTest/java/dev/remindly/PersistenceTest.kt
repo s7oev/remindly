@@ -28,5 +28,6 @@ class PersistenceTest {
         assertEquals(emptyList<Reminder>(), db.reminders().all())
         db.close()
         context.deleteDatabase(name)
+        Unit
     }
 }

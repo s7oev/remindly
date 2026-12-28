@@ -202,7 +202,7 @@ fun SettingsScreen(settings: Settings, vm: ReminderModel, onDiagnostics: () -> U
                 val nums = value.split(",").mapNotNull { it.trim().toLongOrNull() }
                 if (nums.size == value.split(",").size && nums.size in 1..12 && nums.all { it in 1..525600 }) {
                     save(settings.copy(presets = nums.distinct())); field = null
-                } else android.widget.Toast.makeText(ctx, "Enter 1–12 positive minute values", 0).show()
+                } else android.widget.Toast.makeText(ctx, "Enter 1–12 positive minute values", android.widget.Toast.LENGTH_SHORT).show()
             } else {
                 val n = value.toLongOrNull()
                 if (n != null && n in 1..(if (f.startsWith("Ringing")) 3600 else 525600)) {
@@ -211,7 +211,7 @@ fun SettingsScreen(settings: Settings, vm: ReminderModel, onDiagnostics: () -> U
                         "Automatic snooze (minutes)" -> settings.copy(autoMinutes = n)
                         else -> settings.copy(ringSeconds = n)
                     }); field = null
-                } else android.widget.Toast.makeText(ctx, "Enter a valid positive value", 0).show()
+                } else android.widget.Toast.makeText(ctx, "Enter a valid positive value", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -231,7 +231,7 @@ fun Diagnostics(back: () -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val exact = remember(refresh) { am.canScheduleExactAlarms() }
+    val exact = remember(refresh) { Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms() }
     val notifications = remember(refresh) { nm.areNotificationsEnabled() }
     val full = remember(refresh) { Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent() }
     val battery = remember(refresh) { ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
@@ -240,7 +240,7 @@ fun Diagnostics(back: () -> Unit) {
         runCatching { ctx.startActivity(Intent(action, uri)) }
     }
     Scaffold(topBar = {
-        TextButton(onClick = back, modifier = Modifier.padding(12.dp)) { Text("‹ Settings") }
+        TextButton(onClick = back, modifier = Modifier.statusBarsPadding().padding(12.dp)) { Text("‹ Settings") }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {

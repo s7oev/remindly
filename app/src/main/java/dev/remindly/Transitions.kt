@@ -3,7 +3,7 @@ package dev.remindly
 object Transitions {
     fun claim(r: Reminder, generation: Long, now: Long, durationSeconds: Long): Reminder? {
         if (!r.enabled || r.state != "scheduled" || r.generation != generation || r.next > now + 1000) return null
-        return r.copy(state = "ringing", ringUntil = Timing.snooze(now, 1) - 60_000 + durationSeconds * 1000)
+        return r.copy(state = "ringing", ringUntil = now + durationSeconds * 1000)
     }
     fun snooze(r: Reminder, at: Long, now: Long): Reminder? {
         if (r.state != "ringing" || at <= now) return null
