@@ -21,18 +21,26 @@ fun CalendarScreen(rows: List<Reminder>, vm: ReminderViewModel, edit: (Reminder)
     val byDate = remember(entries) {
         entries.groupBy { Instant.ofEpochMilli(it.second).atZone(ZoneId.systemDefault()).toLocalDate() }
     }
-    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 80.dp)) {
-        MonthHeader(month) { newMonth ->
+    val dayEntries = byDate[selected].orEmpty()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp)
+    ) {
+        item { MonthHeader(month) { newMonth ->
             month = newMonth
             selected = newMonth.atDay(1)
+        } }
+        item { MonthGrid(month, selected, byDate.keys) { selected = it } }
+        item {
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            Text(selected.format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())),
+                style = MaterialTheme.typography.titleMedium)
+            if (dayEntries.isEmpty()) {
+                Text("No reminders on this day", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        MonthGrid(month, selected, byDate.keys) { selected = it }
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text(selected.format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())), style = MaterialTheme.typography.titleMedium)
-        val dayEntries = byDate[selected].orEmpty()
-        if (dayEntries.isEmpty()) Text("No reminders on this day", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(dayEntries) { (reminder, _) -> ReminderCard(reminder, vm) { edit(reminder) } }
+        items(dayEntries) { (reminder, _) ->
+            ReminderCard(reminder, vm) { edit(reminder) }
         }
     }
 }
