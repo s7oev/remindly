@@ -20,32 +20,74 @@ fun EmptyState(title: String, subtitle: String) {
 }
 
 @Composable
-fun ReminderCard(r: Reminder, vm: ReminderViewModel, edit: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
+fun ReminderCard(reminder: Reminder, vm: ReminderViewModel, edit: () -> Unit) {
     var deleting by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(r.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text(formatTime(r.next, "HH:mm") + if (r.state == "ringing") " · Ringing" else "", color = MaterialTheme.colorScheme.primary)
-                }
-                Switch(checked = r.enabled, onCheckedChange = { vm.enable(r.id, it) })
-                Box {
-                    IconButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; edit() })
-                        DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; vm.duplicate(r.id) })
-                        DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; deleting = true })
-                    }
-                }
-            }
-            if (r.description.isNotBlank()) Text(r.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (r.snoozes > 0) Text("Snoozed ${r.snoozes} · Originally ${formatTime(r.original)}", style = MaterialTheme.typography.bodySmall)
-            if (r.repeat != Repeat.NONE.name) Text(r.repeat.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium)
+            ReminderCardHeader(reminder, onEnable = { vm.enable(reminder.id, it) },
+                onEdit = edit, onDuplicate = { vm.duplicate(reminder.id) }, onDelete = { deleting = true })
+            ReminderDetails(reminder)
         }
     }
-    if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Delete reminder?") },
-        confirmButton = { TextButton(onClick = { deleting = false; vm.delete(r.id) }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } })
+    if (deleting) {
+        AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Delete reminder?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = false
+                    vm.delete(reminder.id)
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } })
+    }
+}
+
+@Composable
+private fun ReminderCardHeader(
+    reminder: Reminder,
+    onEnable: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(reminder.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            val status = if (reminder.state == "ringing") " · Ringing" else ""
+            Text(formatTime(reminder.next, "HH:mm") + status, color = MaterialTheme.colorScheme.primary)
+        }
+        Switch(checked = reminder.enabled, onCheckedChange = onEnable)
+        ReminderMenu(onEdit, onDuplicate, onDelete)
+    }
+}
+
+@Composable
+private fun ReminderMenu(edit: () -> Unit, duplicate: () -> Unit, delete: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+            listOf("Edit" to edit, "Duplicate" to duplicate, "Delete" to delete).forEach { (label, action) ->
+                DropdownMenuItem(text = { Text(label) }, onClick = {
+                    expanded = false
+                    action()
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReminderDetails(reminder: Reminder) {
+    if (reminder.description.isNotBlank()) {
+        Text(reminder.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (reminder.snoozes > 0) {
+        Text("Snoozed ${reminder.snoozes} · Originally ${formatTime(reminder.original)}",
+            style = MaterialTheme.typography.bodySmall)
+    }
+    if (reminder.repeat != Repeat.NONE.name) {
+        Text(reminder.repeat.lowercase().replaceFirstChar { it.uppercase() },
+            style = MaterialTheme.typography.labelMedium)
+    }
 }

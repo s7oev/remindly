@@ -6,7 +6,7 @@ An offline Android reminder app with exact alarms, full-screen alarm controls an
 
 Install a JDK 17 and the Android SDK command-line tools. The app needs Android SDK Platform 36 and Build Tools 35.0.0. Platform Tools provides adb. Download command-line tools from https://developer.android.com/studio#command-line-tools-only and extract their contents into `$ANDROID_HOME/cmdline-tools/latest`.
 
-Set your environment, adjusting paths to your installation.
+On the configured development machine, run `source local-env.sh` first. This file is local and ignored by Git. On a new machine, set your environment as follows.
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
@@ -37,6 +37,17 @@ Enable USB debugging on your phone and accept its authorization prompt. Open Rem
 adb shell pm grant dev.remindly android.permission.POST_NOTIFICATIONS
 adb shell appops set dev.remindly SCHEDULE_EXACT_ALARM allow
 ./gradlew connectedDebugAndroidTest
+```
+
+Gradle’s device runner may reinstall the app and reset exact-alarm access. To run without reinstalling after granting access, use the following commands.
+
+```bash
+./gradlew assembleDebug assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell appops set dev.remindly SCHEDULE_EXACT_ALARM allow
+adb shell pm grant dev.remindly android.permission.POST_NOTIFICATIONS
+adb shell am instrument -w dev.remindly.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 The notification permission command applies to Android 13 and later. Grant exact alarms through system settings if appops is unavailable. Delivery instrumentation creates a real alarm, snoozes it, restores scheduling and completes it. Run on a test device because it produces an audible alarm and may open the lock-screen interface. Room persistence instrumentation closes and reopens a separate test database.

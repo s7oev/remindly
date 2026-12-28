@@ -25,8 +25,10 @@ class AlarmDeliveryTest {
             match
         }
         try {
-            repo.save(null, title, "Instrumentation", System.currentTimeMillis() + 5000, Repeat.NONE, 0)
+            repo.save(null, title, "Instrumentation", System.currentTimeMillis() + 10000, Repeat.NONE, 0)
             val ringing = awaitState("ringing")
+            delay(1000)
+            assertEquals("ringing", AppDatabase.get(context).reminders().get(ringing.id)?.state)
             repo.snooze(ringing.id, System.currentTimeMillis() + 5000)
             val scheduled = awaitState("scheduled")
             assertEquals(1L, scheduled.snoozes)

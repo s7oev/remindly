@@ -81,7 +81,10 @@ private fun RepeatFields(draft: ReminderDraft) {
         DropdownMenu(expanded, { expanded = false }) {
             Repeat.entries.forEach { choice ->
                 DropdownMenuItem(text = { Text(choice.name.lowercase().replaceFirstChar { it.uppercase() }) },
-                    onClick = { draft.repeat = choice; expanded = false })
+                    onClick = {
+                        draft.repeat = choice
+                        expanded = false
+                    })
             }
         }
     }

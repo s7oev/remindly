@@ -32,7 +32,10 @@ fun Home(vm: ReminderViewModel) {
     val ctx = LocalContext.current
 
     LaunchedEffect(vm.error) {
-        vm.error?.let { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show(); vm.clearError() }
+        vm.error?.let {
+            Toast.makeText(ctx, it, Toast.LENGTH_LONG).show()
+            vm.clearError()
+        }
     }
     BackHandler(enabled = editor || diagnostics) {
         if (editor) editor = false else diagnostics = false
@@ -49,13 +52,19 @@ fun Home(vm: ReminderViewModel) {
         return
     }
 
-    val edit: (Reminder) -> Unit = { editing = it; editor = true }
+    val edit: (Reminder) -> Unit = {
+        editing = it
+        editor = true
+    }
     Scaffold(
         topBar = { HomeHeader(tab) },
         bottomBar = { HomeNavigation(tab) { tab = it } },
         floatingActionButton = {
             if (tab == HomeTab.UPCOMING || tab == HomeTab.CALENDAR) {
-                FloatingActionButton(onClick = { editing = null; editor = true }) {
+                FloatingActionButton(onClick = {
+                    editing = null
+                    editor = true
+                }) {
                     Text("+", style = MaterialTheme.typography.headlineMedium)
                 }
             }

@@ -31,8 +31,13 @@ class Preferences(private val context: Context) {
     }
     suspend fun save(x: Settings) {
         context.settingsStore.edit {
-            it[d] = x.defaultMinutes; it[a] = x.autoMinutes; it[r] = x.ringSeconds
-            it[u] = x.soundUri; it[v] = x.vibration; it[s] = x.sound; it[l] = x.volume
+            it[d] = x.defaultMinutes
+            it[a] = x.autoMinutes
+            it[r] = x.ringSeconds
+            it[u] = x.soundUri
+            it[v] = x.vibration
+            it[s] = x.sound
+            it[l] = x.volume
             it[p] = x.presets.joinToString(",")
         }
     }

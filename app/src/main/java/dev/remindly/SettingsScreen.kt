@@ -83,7 +83,10 @@ private fun SettingDialog(field: SettingField, settings: Settings, dismiss: () -
     var invalid by remember(field) { mutableStateOf(false) }
     AlertDialog(onDismissRequest = dismiss, title = { Text(field.label) },
         text = {
-            OutlinedTextField(value, { value = it; invalid = false }, isError = invalid,
+            OutlinedTextField(value, {
+                value = it
+                invalid = false
+            }, isError = invalid,
                 supportingText = { if (invalid) Text("Enter a valid positive value") },
                 modifier = Modifier.fillMaxWidth())
         },

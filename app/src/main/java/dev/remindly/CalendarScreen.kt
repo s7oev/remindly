@@ -10,6 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.*
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun CalendarScreen(rows: List<Reminder>, vm: ReminderViewModel, edit: (Reminder) -> Unit) {
@@ -19,14 +21,14 @@ fun CalendarScreen(rows: List<Reminder>, vm: ReminderViewModel, edit: (Reminder)
     val byDate = remember(entries) {
         entries.groupBy { Instant.ofEpochMilli(it.second).atZone(ZoneId.systemDefault()).toLocalDate() }
     }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 80.dp)) {
         MonthHeader(month) { newMonth ->
             month = newMonth
             selected = newMonth.atDay(1)
         }
         MonthGrid(month, selected, byDate.keys) { selected = it }
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text(selected.toString(), style = MaterialTheme.typography.titleMedium)
+        Text(selected.format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())), style = MaterialTheme.typography.titleMedium)
         val dayEntries = byDate[selected].orEmpty()
         if (dayEntries.isEmpty()) Text("No reminders on this day", color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -39,7 +41,7 @@ fun CalendarScreen(rows: List<Reminder>, vm: ReminderViewModel, edit: (Reminder)
 private fun MonthHeader(month: YearMonth, change: (YearMonth) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         IconButton(onClick = { change(month.minusMonths(1)) }) { Text("‹", style = MaterialTheme.typography.headlineMedium) }
-        Text(month.toString(), style = MaterialTheme.typography.titleLarge)
+        Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())), style = MaterialTheme.typography.titleLarge)
         IconButton(onClick = { change(month.plusMonths(1)) }) { Text("›", style = MaterialTheme.typography.headlineMedium) }
     }
 }
