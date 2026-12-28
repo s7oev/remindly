@@ -88,12 +88,14 @@ class ReminderRepository private constructor(context: Context) {
         true
     }
 
-    suspend fun snooze(id: Long, at: Long, generation: Long? = null) = mutex.withLock {
-        val reminder = dao.get(id) ?: return@withLock
-        if (generation != null && reminder.generation != generation) return@withLock
-        val updated = Transitions.snooze(reminder, at, System.currentTimeMillis()) ?: return@withLock
+    suspend fun snooze(id: Long, at: Long, generation: Long? = null): Boolean = mutex.withLock {
+        val reminder = dao.get(id) ?: return@withLock false
+        if (generation != null && reminder.generation != generation) return@withLock false
+        val updated = Transitions.snooze(reminder, at, System.currentTimeMillis()) ?: return@withLock false
+        check(scheduler.exactAllowed()) { "Exact alarm access is required" }
         dao.update(updated)
         scheduler.schedule(updated)
+        true
     }
 
     suspend fun complete(id: Long, generation: Long? = null) = mutex.withLock {

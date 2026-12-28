@@ -1,0 +1,5 @@
+<resources>
+    <string name="snoozed_until">Snoozed until %1$s</string>
+    <string name="snooze_unavailable">This reminder is no longer ringing</string>
+    <string name="snooze_failed">Couldn’t schedule snooze. Check exact alarm access.</string>
+</resources>
